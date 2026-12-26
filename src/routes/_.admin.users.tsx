@@ -4,7 +4,7 @@ import { useLoaderData } from 'react-router';
 import { UsersOverviewPage } from 'src/pages/Admin/Users/UsersOverviewPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 
-export const handle = { breadcrumb: 'Overview', breadcrumbParent: 'Users' };
+export { AdminLoadError as ErrorBoundary } from 'src/pages/Admin/AdminLoadError';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);
@@ -13,6 +13,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
     client.rpc('get_profile_type_counts', { p_tenant_id: process.env.TENANT_ID! }),
     client.rpc('get_supporter_badge_counts', { p_tenant_id: process.env.TENANT_ID! }),
   ]);
+
+  const error = profileTypeCounts.error || supporterBadgeCounts.error;
+  if (error) {
+    throw error;
+  }
 
   return {
     profileTypeCounts: (profileTypeCounts.data || []) as ProfileTypeCount[],

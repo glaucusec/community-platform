@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { ContentStatistics, useImageLightbox } from 'oa-components';
+import { useImageLightbox } from 'oa-components';
 import { type News, UserRole } from 'oa-shared';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
@@ -11,7 +11,11 @@ import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { buildStatisticsLabel } from 'src/utils/helpers';
 import { AspectRatio, Box, Button, Card, Divider, Flex, Heading, Image, Text } from 'theme-ui';
 import { Badge } from '@/components/ui/badge';
+import { ContentStatistics } from '@/components/ui/content-statistics';
 import { DisplayDate } from '@/components/ui/display-date';
+import CommentIcon from '@/components/ui/icons/comment.svg?react';
+import EyeIcon from '@/components/ui/icons/eye.svg?react';
+import ThunderboltIcon from '@/components/ui/icons/thunderbolt.svg?react';
 import { ProfileBadgeContentLabel } from '@/components/ui/profile-badge-label';
 import { TagList } from '@/components/ui/tag-list';
 import { CommentSection } from '../common/Comments/CommentSection';
@@ -269,7 +273,7 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
             <ContentStatistics
               statistics={[
                 {
-                  icon: 'show',
+                  icon: EyeIcon,
                   label: buildStatisticsLabel({
                     stat: news.totalViews,
                     statUnit: 'view',
@@ -278,7 +282,7 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
                   stat: news.totalViews,
                 },
                 {
-                  icon: 'thunderbolt-grey',
+                  icon: ThunderboltIcon,
                   label: buildStatisticsLabel({
                     stat: subscribersCount,
                     statUnit: 'following',
@@ -287,7 +291,7 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
                   stat: subscribersCount,
                 },
                 {
-                  icon: 'comment-outline',
+                  icon: CommentIcon,
                   label: buildStatisticsLabel({
                     stat: news.commentCount,
                     statUnit: 'comment',
@@ -303,7 +307,7 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
       </Flex>
 
       {news.isLocked ? (
-        cta?.title && <NewsMemberCta cta={cta} />
+        cta && <NewsMemberCta cta={cta} />
       ) : (
         <ClientOnly fallback={<></>}>
           {() => (

@@ -1,13 +1,13 @@
 import '@testing-library/jest-dom/vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { TenantContext, type TenantSettingsContext } from 'src/pages/common/TenantContext';
 import { FactoryUser } from 'src/test/factories/User';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { checklist } from './labels';
 import { NewMemberChecklist } from './NewMemberChecklist';
-import { resetNewMemberChecklist } from './useNewMemberChecklist';
+import { markAppDownloaded, resetNewMemberChecklist } from './useNewMemberChecklist';
 
 const mocks = vi.hoisted(() => ({
   profile: undefined as unknown,
@@ -81,7 +81,7 @@ describe('NewMemberChecklist', () => {
 
   it('is hidden once every step is done', async () => {
     mocks.isComplete = true;
-    mocks.service.get.mockResolvedValue(['download_app']);
+    mocks.service.get.mockResolvedValue(['share_community', 'download_app']);
     const { container } = await renderLoadedChecklist();
 
     expect(container).toBeEmptyDOMElement();
@@ -98,7 +98,7 @@ describe('NewMemberChecklist', () => {
       'href',
       '/settings',
     );
-    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '33');
+    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
     expect(queryByText(checklist.done)).not.toBeInTheDocument();
   });
 
@@ -107,11 +107,32 @@ describe('NewMemberChecklist', () => {
     const { findByText, getByRole, getByText } = renderChecklist();
 
     expect(
-      await findByText(`${checklist.nextStep}: ${checklist.actions.downloadApp}`),
+      await findByText(`${checklist.nextStep}: ${checklist.actions.shareCommunity}`),
     ).toBeInTheDocument();
     expect(getByText(checklist.actions.completeProfile)).toHaveClass('line-through');
-    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '67');
+    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
     expect(getByText(checklist.done)).toBeInTheDocument();
+  });
+
+  it('links to the grow page until the member has shared', async () => {
+    mocks.isComplete = true;
+    const { findByRole } = renderChecklist();
+
+    expect(await findByRole('link', { name: checklist.actions.shareCommunity })).toHaveAttribute(
+      'href',
+      '/grow',
+    );
+  });
+
+  it('ticks off sharing once the member has shared', async () => {
+    mocks.isComplete = true;
+    mocks.service.get.mockResolvedValue(['share_community']);
+    const { findByText, getByText } = renderChecklist();
+
+    expect(
+      await findByText(`${checklist.nextStep}: ${checklist.actions.downloadApp}`),
+    ).toBeInTheDocument();
+    expect(getByText(checklist.actions.shareCommunity)).toHaveClass('line-through');
   });
 
   it('saves the dismissal and hides itself', async () => {
@@ -126,6 +147,7 @@ describe('NewMemberChecklist', () => {
 
   it('saves the app download and hides itself once every step is done', async () => {
     mocks.isComplete = true;
+    mocks.service.get.mockResolvedValue(['share_community']);
     const { container, findByRole, getByRole } = renderChecklist();
 
     fireEvent.click(await findByRole('button', { name: new RegExp(checklist.actions.downloadApp) }));
@@ -151,6 +173,16 @@ describe('NewMemberChecklist', () => {
     fireEvent.click(await findByRole('button', { name: new RegExp(checklist.actions.downloadApp) }));
 
     expect(await findByText('Precious Plastic')).toBeInTheDocument();
+  });
+
+  it('ticks off the app step when the browser installs the app', async () => {
+    const { findByText, getByText } = renderChecklist();
+    await findByText(checklist.title);
+
+    act(() => markAppDownloaded());
+
+    expect(mocks.service.complete).toHaveBeenCalledWith('download_app');
+    expect(getByText(checklist.actions.downloadApp)).toHaveClass('line-through');
   });
 
   it('saves the app download when opened as an installed app', async () => {

@@ -7,7 +7,6 @@ import chevronLeftSVG from '../../assets/icons/chevron-left.svg';
 import chevronRightSVG from '../../assets/icons/chevron-right.svg';
 import chevronUpSVG from '../../assets/icons/chevron-up.svg';
 import collaboratorSVG from '../../assets/icons/collaborator.svg';
-import commentOutlineSVG from '../../assets/icons/comment-outline.svg';
 import contactSVG from '../../assets/icons/contact.svg';
 import copyLinkSVG from '../../assets/icons/copy-link.svg';
 import closeSVG from '../../assets/icons/cross-close.svg';
@@ -36,7 +35,6 @@ import researchSVG from '../../assets/icons/icon-research.svg';
 import searchSVG from '../../assets/icons/icon-search.svg';
 import socialMediaSVG from '../../assets/icons/icon-social-media.svg';
 import starActiveSVG from '../../assets/icons/icon-star-active.svg';
-import starSVG from '../../assets/icons/icon-star-default.svg';
 import updateSVG from '../../assets/icons/icon-update.svg';
 import usefulSVG from '../../assets/icons/icon-useful.svg';
 import verifiedSVG from '../../assets/icons/icon-verified-badge.svg';
@@ -51,20 +49,6 @@ import gpsLocation from '../../assets/icons/map-gpsLocation.svg';
 import megaphoneSVG from '../../assets/icons/megaphone.svg';
 import megaphoneActiveSVG from '../../assets/icons/megaphone-active.svg';
 import megaphoneInactiveSVG from '../../assets/icons/megaphone-inactive.svg';
-import navAcademySVG from '../../assets/icons/nav-academy.svg';
-import navAdminSVG from '../../assets/icons/nav-admin.svg';
-import navDesignGuideSVG from '../../assets/icons/nav-design-guide.svg';
-import navEditProfileSVG from '../../assets/icons/nav-edit-profile.svg';
-import navLibrarySVG from '../../assets/icons/nav-library.svg';
-import navLogoutSVG from '../../assets/icons/nav-logout.svg';
-import navMapSVG from '../../assets/icons/nav-map.svg';
-import navProfileSVG from '../../assets/icons/nav-profile.svg';
-import navProjectsSVG from '../../assets/icons/nav-projects.svg';
-import navQuestionsSVG from '../../assets/icons/nav-questions.svg';
-import navResearchSVG from '../../assets/icons/nav-research.svg';
-import navSettingsSVG from '../../assets/icons/nav-settings.svg';
-import navSupporterSVG from '../../assets/icons/nav-supporter.svg';
-import navUpdatesSVG from '../../assets/icons/nav-updates.svg';
 import newsSVG from '../../assets/icons/news.svg';
 import profileSVG from '../../assets/icons/profile.svg';
 import remakeSVG from '../../assets/icons/remake.svg';
@@ -112,7 +96,6 @@ export const iconMap = {
   close: <ImageIcon src={closeSVG} data-cy="close" />,
   crossCloseModal: <ImageIcon src={crossCloseModalSVG} data-cy="close-modal" />,
   comment: <ImageIcon src={commentSVG} />,
-  commentOutline: <ImageIcon src={commentOutlineSVG} />,
   contact: <ImageIcon src={contactSVG} />,
   copyLink: <ImageIcon src={copyLinkSVG} />,
   declined: <ImageIcon src={declinedSVG} />,
@@ -151,7 +134,6 @@ export const iconMap = {
   show: <ImageIcon src={eyeSVG} />,
   sliders: <ImageIcon src={slidersSVG} />,
   socialMedia: <ImageIcon src={socialMediaSVG} />,
-  star: <ImageIcon src={starSVG} />,
   starActive: <ImageIcon src={starActiveSVG} />,
   step: <ImageIcon src={stepSVG} />,
   supporter: <SupporterIcon />,
@@ -169,18 +151,4 @@ export const iconMap = {
   error: <ImageIcon src={errorSVG} />,
   warning: <ImageIcon src={warningSVG} />,
   info: <ImageIcon src={infoSVG} />,
-  navAcademy: <ImageIcon src={navAcademySVG} />,
-  navAdmin: <ImageIcon src={navAdminSVG} />,
-  navDesignGuide: <ImageIcon src={navDesignGuideSVG} />,
-  navEditProfile: <ImageIcon src={navEditProfileSVG} />,
-  navLibrary: <ImageIcon src={navLibrarySVG} />,
-  navLogout: <ImageIcon src={navLogoutSVG} />,
-  navMap: <ImageIcon src={navMapSVG} />,
-  navProfile: <ImageIcon src={navProfileSVG} />,
-  navProjects: <ImageIcon src={navProjectsSVG} />,
-  navQuestions: <ImageIcon src={navQuestionsSVG} />,
-  navResearch: <ImageIcon src={navResearchSVG} />,
-  navSettings: <ImageIcon src={navSettingsSVG} />,
-  navSupporter: <ImageIcon src={navSupporterSVG} />,
-  navUpdates: <ImageIcon src={navUpdatesSVG} />,
 };

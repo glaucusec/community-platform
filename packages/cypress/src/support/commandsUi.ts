@@ -7,6 +7,7 @@ export enum UserMenuItem {
   GetStarted = 'GetStarted',
   Profile = 'Profile',
   EditProfile = 'EditProfile',
+  Grow = 'Grow',
   Settings = 'Settings',
   LogOut = 'Logout',
 }
@@ -39,10 +40,15 @@ declare global {
       addReply(reply: string): Chainable<void>;
       addToRichTextField(text: string): Chainable<void>;
       clickMenuItem(menuItem: UserMenuItem): Chainable<void>;
+      expectClipboard(text: string): Chainable<void>;
+      readClipboard(): Chainable<string>;
+      removeShareSheet(): Chainable<void>;
+      stubShareSheet(): Chainable<void>;
       deleteDiscussionItem(element: string, item: string): Chainable<void>;
       editDiscussionItem(element: string, oldComment: string, updatedNewComment: string): Chainable<void>;
       signIn(email: string, password: string): Chainable<void>;
       fillSignInForm(email: string, password: string): Chainable<void>;
+      submitLogInForm(email: string, password: string): Chainable<void>;
       logout(): Chainable<void>;
       fillSignupForm(email: string, password: string): Chainable<void>;
       fillIntroTitle(intro: string): Chainable<void>;
@@ -64,7 +70,6 @@ declare global {
       visitToastLink(label: string): Chainable<void>;
       selectTag(tagName: string, selector?: string): Chainable<void>;
       selectCard(label: string, selector?: string): Chainable<void>;
-      selectByValue(value: string, selector: string): Chainable<void>;
       sendMessage(message: string): Chainable<void>;
       visitWithUsefulVote(path: string): Chainable<void>;
       clickUseful(): Chainable<void>;
@@ -79,6 +84,9 @@ declare global {
       expectFocusChoice(displayName: string): Chainable<void>;
       expectThemeColour(variable: string, colour: string): Chainable<void>;
       expectNewsMemberCta(text: string): Chainable<void>;
+      expectNoNewsMemberCta(): Chainable<void>;
+      clickNewsCtaLogIn(): Chainable<void>;
+      expectCommentsInView(): Chainable<void>;
       setSettingVisitorPolicy(policyText: string, details?: string): Chainable<void>;
       clearSettingVisitorPolicy(): Chainable<void>;
       setSettingBasicUserInfo(info: IInfo): Chainable<void>;
@@ -192,10 +200,16 @@ Cypress.Commands.add('fillSignupForm', (email: string, password: string) => {
 Cypress.Commands.add('fillSignInForm', (email: string, password: string) => {
   cy.log('Fill in sign in form');
   cy.visit('/sign-in');
-  cy.get('input[name="cf-turnstile-token"]').should('not.have.value', '');
-  cy.get('[data-cy=email]').clear().type(email);
-  cy.get('[data-cy=password]').clear().type(password);
-  cy.get('[data-cy=submit]').should('be.enabled').click();
+  cy.submitLogInForm(email, password);
+});
+
+Cypress.Commands.add('submitLogInForm', (email: string, password: string) => {
+  Cypress.log({ displayName: 'submitLogInForm', message: `Log in as ${email}` });
+
+  cy.get('input[name="cf-turnstile-token"]', { log: false }).should('not.have.value', '');
+  cy.get('[data-cy=email]', { log: false }).clear({ log: false }).type(email, { log: false });
+  cy.get('[data-cy=password]', { log: false }).clear({ log: false }).type(password, { log: false });
+  cy.get('[data-cy=submit]', { log: false }).should('be.enabled').click({ log: false });
 });
 
 const signInLandingPaths = new Map<string, string>();
@@ -248,6 +262,35 @@ Cypress.Commands.add('clickMenuItem', (menuItem: UserMenuItem) => {
   cy.get(`[data-cy=menu-${menuItem}]`).should('be.visible').click();
 });
 
+Cypress.Commands.add('removeShareSheet', () => {
+  Cypress.log({ displayName: 'removeShareSheet', message: 'This browser has no share sheet' });
+  cy.window({ log: false }).then((win) => {
+    Object.defineProperty(win.navigator, 'share', { value: undefined, configurable: true });
+  });
+});
+
+Cypress.Commands.add('stubShareSheet', () => {
+  Cypress.log({ displayName: 'stubShareSheet', message: 'This browser has a share sheet' });
+  cy.window({ log: false }).then((win) => {
+    Object.defineProperty(win.navigator, 'share', {
+      value: cy.stub().as('shareSheet').resolves(),
+      configurable: true,
+    });
+  });
+});
+
+Cypress.Commands.add('expectClipboard', (text: string) => {
+  Cypress.log({ displayName: 'expectClipboard', message: `Clipboard holds: ${text}` });
+  cy.window({ log: false }).then((win) =>
+    win.navigator.clipboard.readText().then((copied) => expect(copied).to.equal(text)),
+  );
+});
+
+Cypress.Commands.add('readClipboard', () => {
+  Cypress.log({ displayName: 'readClipboard', message: 'Read the clipboard' });
+  return cy.window({ log: false }).then((win) => win.navigator.clipboard.readText());
+});
+
 Cypress.Commands.add('screenClick', () => {
   cy.get('[data-cy=header]').click({ force: true });
 });
@@ -274,12 +317,6 @@ Cypress.Commands.add('selectTag', (tagName: string, selector = '[data-cy=tag-sel
 Cypress.Commands.add('selectCard', (label: string, selector = '[data-cy=category-select]') => {
   cy.log('Select card', label);
   cy.get(selector).contains('h3', label).click();
-});
-
-Cypress.Commands.add('selectByValue', (value: string, selector: string) => {
-  cy.log('Select by value', value);
-  cy.get(`${selector} input`).click({ force: true });
-  cy.get(`${selector} .data-cy__menu-list [data-value="${value}"]`).click();
 });
 
 Cypress.Commands.add('addComment', (newComment: string) => {
@@ -386,6 +423,30 @@ Cypress.Commands.add('expectNewsMemberCta', (text: string) => {
   Cypress.log({ displayName: 'expectNewsMemberCta', message: `Expect the members-only call to action: ${text}` });
 
   cy.get('[data-cy=news-member-cta]', { log: false }).should('contain', text);
+});
+
+Cypress.Commands.add('expectNoNewsMemberCta', () => {
+  Cypress.log({ displayName: 'expectNoNewsMemberCta', message: 'Expect no members-only call to action' });
+
+  cy.get('[data-cy=news-member-cta]', { log: false }).should('not.exist');
+});
+
+Cypress.Commands.add('clickNewsCtaLogIn', () => {
+  Cypress.log({ displayName: 'clickNewsCtaLogIn', message: 'Click log in on the call to action' });
+
+  cy.get('[data-cy=news-cta-log-in]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('expectCommentsInView', () => {
+  Cypress.log({ displayName: 'expectCommentsInView', message: 'Expect the page to be scrolled to the comments' });
+
+  cy.get('#discussion', { log: false }).should(($comments) => {
+    const { top, bottom } = $comments[0].getBoundingClientRect();
+    const { innerHeight } = $comments[0].ownerDocument.defaultView;
+
+    expect(top, 'top of the comments').to.be.lessThan(innerHeight);
+    expect(bottom, 'bottom of the comments').to.be.greaterThan(0);
+  });
 });
 
 Cypress.Commands.add('editDiscussionItem', (element, oldComment, updatedNewComment) => {

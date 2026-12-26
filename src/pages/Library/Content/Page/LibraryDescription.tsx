@@ -1,4 +1,3 @@
-import { ContentStatistics } from 'oa-components';
 import type { Profile, Project } from 'oa-shared';
 import { DifficultyLevelRecord, ModerationRecord, PremiumTier } from 'oa-shared';
 import { useMemo } from 'react';
@@ -14,7 +13,12 @@ import { createUsefulStatistic } from 'src/utils/statistics';
 import { Box, Card, Divider, Flex, Heading, Image, Text } from 'theme-ui';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { ContentStatistics } from '@/components/ui/content-statistics';
 import { DisplayDate } from '@/components/ui/display-date';
+import CommentIcon from '@/components/ui/icons/comment.svg?react';
+import EyeIcon from '@/components/ui/icons/eye.svg?react';
+import RemakeIcon from '@/components/ui/icons/remake.svg?react';
+import UpdateIcon from '@/components/ui/icons/update.svg?react';
 import { LinkifyText } from '@/components/ui/linkify-text';
 import { TagList } from '@/components/ui/tag-list';
 import { UsefulButton } from '@/components/ui/useful-button';
@@ -241,7 +245,7 @@ export const LibraryDescription = ({
         <ContentStatistics
           statistics={[
             {
-              icon: 'show',
+              icon: EyeIcon,
               label: buildStatisticsLabel({
                 stat: item.totalViews,
                 statUnit: 'view',
@@ -256,7 +260,7 @@ export const LibraryDescription = ({
               userHasPremiumTier(loggedInUser, PremiumTier.ONE),
             ),
             {
-              icon: 'comment-outline',
+              icon: CommentIcon,
               label: buildStatisticsLabel({
                 stat: commentsCount || 0,
                 statUnit: 'comment',
@@ -265,7 +269,7 @@ export const LibraryDescription = ({
               stat: commentsCount || 0,
             },
             {
-              icon: 'remake',
+              icon: RemakeIcon,
               label: buildStatisticsLabel({
                 stat: remakeCount,
                 statUnit: 'remake',
@@ -274,7 +278,7 @@ export const LibraryDescription = ({
               stat: remakeCount,
             },
             {
-              icon: 'update',
+              icon: UpdateIcon,
               label: buildStatisticsLabel({
                 stat: item.steps.length,
                 statUnit: 'step',

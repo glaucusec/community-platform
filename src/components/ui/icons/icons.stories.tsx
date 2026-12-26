@@ -13,15 +13,38 @@ import ChevronUp from './chevron-up.svg?react';
 import Close from './close.svg?react';
 import Comment from './comment.svg?react';
 import Contact from './contact.svg?react';
+import CopyLink from './copy-link.svg?react';
+import Delete from './delete.svg?react';
 import Donate from './donate.svg?react';
 import Download from './download.svg?react';
 import Edit from './edit.svg?react';
 import Eye from './eye.svg?react';
+import Image from './image.svg?react';
 import Impact from './impact.svg?react';
 import Information from './information.svg?react';
 import Lock from './lock.svg?react';
 import Ios from './ios.svg?react';
 import MapGlobe from './map.svg?react';
+import NavAcademy from './nav-academy.svg?react';
+import NavActivity from './nav-activity.svg?react';
+import NavAdmin from './nav-admin.svg?react';
+import NavAudience from './nav-audience.svg?react';
+import NavContent from './nav-content.svg?react';
+import NavDesignGuide from './nav-design-guide.svg?react';
+import NavEditProfile from './nav-edit-profile.svg?react';
+import NavGuides from './nav-guides.svg?react';
+import NavHome from './nav-home.svg?react';
+import NavLibrary from './nav-library.svg?react';
+import NavLogout from './nav-logout.svg?react';
+import NavMap from './nav-map.svg?react';
+import NavProfile from './nav-profile.svg?react';
+import NavProjects from './nav-projects.svg?react';
+import NavQuestions from './nav-questions.svg?react';
+import NavResearch from './nav-research.svg?react';
+import NavSettings from './nav-settings.svg?react';
+import NavShare from './nav-share.svg?react';
+import NavSupporter from './nav-supporter.svg?react';
+import NavUpdates from './nav-updates.svg?react';
 import Notifications from './notifications.svg?react';
 import NotificationsActive from './notifications-active.svg?react';
 import Search from './search.svg?react';
@@ -29,7 +52,9 @@ import Send from './send.svg?react';
 import Share from './share.svg?react';
 import Sliders from './sliders.svg?react';
 import Smartphone from './smartphone.svg?react';
+import Stamp from './stamp.svg?react';
 import StarActive from './star-active.svg?react';
+import Success from './success.svg?react';
 import Thunderbolt from './thunderbolt.svg?react';
 import Update from './update.svg?react';
 import VisitorsAppointment from './visitors-appointment.svg?react';
@@ -56,6 +81,7 @@ const icons = {
   Information,
   Lock,
   Eye,
+  Image,
   StarActive,
   Website,
   Contact,
@@ -63,6 +89,11 @@ const icons = {
   ArrowFullRight,
   MapGlobe,
   Send,
+  NavShare,
+  CopyLink,
+  Delete,
+  Stamp,
+  Success,
   Donate,
   Download,
   Smartphone,
@@ -75,6 +106,25 @@ const icons = {
   VisitorsAppointment,
   VisitorsClosed,
   Impact,
+  NavAcademy,
+  NavActivity,
+  NavAdmin,
+  NavAudience,
+  NavContent,
+  NavDesignGuide,
+  NavEditProfile,
+  NavGuides,
+  NavHome,
+  NavLibrary,
+  NavLogout,
+  NavMap,
+  NavProfile,
+  NavProjects,
+  NavQuestions,
+  NavResearch,
+  NavSettings,
+  NavSupporter,
+  NavUpdates,
 };
 
 const meta: Meta = {

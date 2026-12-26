@@ -11,6 +11,11 @@ declare global {
       expectModerationStatus(rowText: string, status: string): Chainable<void>;
       expectTableRows(count: number): Chainable<void>;
       expectStat(label: string, value: number): Chainable<void>;
+      expectSegment(name: string, count: number): Chainable<void>;
+      selectSegment(name: string): Chainable<void>;
+      expectSegmentStat(label: string, count: number): Chainable<void>;
+      expectSegmentBar(label: string, count: number): Chainable<void>;
+      expectSegmentRow(name: string, cells: string[]): Chainable<void>;
       selectMessage(message: string): Chainable<void>;
       expectSelectedMessage(message: string): Chainable<void>;
       expectDeleteBlocked(name: string, reason: string): Chainable<void>;
@@ -28,6 +33,7 @@ declare global {
       typeInRichText(text: string): Chainable<void>;
       expectRichText(text: string): Chainable<void>;
       saveForm(): Chainable<void>;
+      uploadPickerImage(file: string): Chainable<void>;
     }
   }
 }
@@ -39,6 +45,7 @@ const DIALOG_FOOTER_BUTTONS = `${DIALOG} [data-slot=dialog-footer] button`;
 const DIALOG_SUBMIT_BUTTON = `${DIALOG} button[type=submit]`;
 const DIALOG_LABELS = `${DIALOG} label`;
 const DIALOG_FIELDS = `${DIALOG} :is(input, textarea, select)`;
+const DIALOG_FILE_INPUT = `${DIALOG} input[type=file]`;
 const CONFIRM_MODAL_BUTTONS = '[data-slot=confirm-modal] button';
 const SELECT_OPTIONS = '[data-slot=select-item]';
 const TOAST_MESSAGE = '[data-cy=toast-message]';
@@ -47,6 +54,8 @@ const TABLE_ROWS = '[data-slot=table-body] [data-slot=table-row]';
 const PAGE_SUBMIT_BUTTON = 'form button[type=submit]';
 const RICH_TEXT = '.ProseMirror';
 const STAT_LABELS = '[data-slot=card-content] span';
+const SEGMENT_TABS = '[role=tab]';
+const SEGMENT_PANEL = '[role=tabpanel]';
 const SELECTED_MESSAGE = '[aria-label="Selected message"]';
 
 const logStep = (displayName: string, message: string) => {
@@ -129,6 +138,48 @@ Cypress.Commands.add('expectStat', (label: string, value: number) => {
     .should('have.length', 1)
     .prev(quiet)
     .should('have.text', String(value));
+});
+
+Cypress.Commands.add('expectSegment', (name: string, count: number) => {
+  logStep('expectSegment', `Expect ${name}: ${count}`);
+
+  cy.contains(SEGMENT_TABS, name, quiet).contains('span', new RegExp(`^${count}$`), quiet);
+});
+
+Cypress.Commands.add('selectSegment', (name: string) => {
+  logStep('selectSegment', `Select the segment: ${name}`);
+
+  cy.contains(SEGMENT_TABS, name, quiet).click(quiet);
+});
+
+Cypress.Commands.add('expectSegmentStat', (label: string, count: number) => {
+  logStep('expectSegmentStat', `Expect ${label}: ${count}`);
+
+  cy.get(`${SEGMENT_PANEL} span`, quiet)
+    .filter(hasText(label), quiet)
+    .should('have.length', 1)
+    .prev(quiet)
+    .should('have.text', String(count));
+});
+
+Cypress.Commands.add('expectSegmentBar', (label: string, count: number) => {
+  logStep('expectSegmentBar', `Expect ${label}: ${count}`);
+
+  cy.get(`${SEGMENT_PANEL} li span`, quiet)
+    .filter(hasText(label), quiet)
+    .should('have.length', 1)
+    .next(quiet)
+    .should('have.text', String(count));
+});
+
+Cypress.Commands.add('expectSegmentRow', (name: string, cells: string[]) => {
+  logStep('expectSegmentRow', `Expect ${name}: ${cells.join(', ')}`);
+
+  cy.contains(`${SEGMENT_PANEL} [data-slot=table-cell]`, name, quiet)
+    .nextAll(quiet)
+    .should(($cells) => {
+      expect($cells.toArray().map((cell) => cell.innerText.trim())).to.deep.equal(cells);
+    });
 });
 
 Cypress.Commands.add('selectMessage', (message: string) => {
@@ -249,4 +300,10 @@ Cypress.Commands.add('saveForm', () => {
   logStep('saveForm', 'Save form');
 
   clickOnly(cy.get(PAGE_SUBMIT_BUTTON, quiet).not(DIALOG_SUBMIT_BUTTON).filter(hasText('Save'), quiet));
+});
+
+Cypress.Commands.add('uploadPickerImage', (file: string) => {
+  logStep('uploadPickerImage', `Upload ${file} in the image picker`);
+
+  cy.get(DIALOG_FILE_INPUT, quiet).selectFile(file, { force: true, ...quiet });
 });
